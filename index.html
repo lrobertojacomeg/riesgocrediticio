@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluador de Riesgo Crediticio</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,Tahoma,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+}
+
+.container{
+    width:100%;
+    max-width:1000px;
+    background:#ffffff10;
+    backdrop-filter:blur(18px);
+    border-radius:18px;
+    padding:30px;
+    box-shadow:0 10px 40px rgba(0,0,0,.4);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+}
+
+.card{
+    background:#ffffff15;
+    padding:20px;
+    border-radius:15px;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    margin-bottom:5px;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    font-size:15px;
+}
+
+button{
+    width:100%;
+    margin-top:20px;
+    padding:15px;
+    font-size:17px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+.result{
+    margin-top:20px;
+    font-size:18px;
+}
+
+.score{
+    font-size:70px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.progress{
+    width:100%;
+    height:25px;
+    background:#333;
+    border-radius:20px;
+    overflow:hidden;
+    margin:20px 0;
+}
+
+.bar{
+    height:100%;
+    width:0%;
+    background:limegreen;
+    transition:.6s;
+}
+
+.good{
+    color:#22c55e;
+}
+
+.medium{
+    color:#facc15;
+}
+
+.bad{
+    color:#ef4444;
+}
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+td{
+    padding:8px;
+    border-bottom:1px solid rgba(255,255,255,.15);
+}
+
+@media(max-width:850px){
+.grid{
+grid-template-columns:1fr;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🏦 Evaluador Inteligente de Riesgo Crediticio</h1>
+
+<div class="grid">
+
+<div class="card">
+
+<label>Edad</label>
+<input id="edad" type="number" value="35">
+
+<label>Ingreso mensual ($)</label>
+<input id="ingreso" type="number" value="2500">
+
+<label>Monto del préstamo ($)</label>
+<input id="prestamo" type="number" value="10000">
+
+<label>Antigüedad laboral (años)</label>
+<input id="trabajo" type="number" value="5">
+
+<label>Historial crediticio</label>
+<select id="historial">
+<option value="excelente">Excelente</option>
+<option value="bueno">Bueno</option>
+<option value="regular">Regular</option>
+<option value="malo">Malo</option>
+</select>
+
+<label>¿Tiene otras deudas?</label>
+<select id="deudas">
+<option value="0">No</option>
+<option value="1">Sí</option>
+</select>
+
+<label>Estado laboral</label>
+<select id="empleo">
+<option value="estable">Estable</option>
+<option value="temporal">Temporal</option>
+<option value="desempleado">Desempleado</option>
+</select>
+
+<button onclick="evaluar()">
+Evaluar Riesgo
+</button>
+
+</div>
+
+<div class="card">
+
+<div class="score" id="score">
+0
+</div>
+
+<div style="text-align:center">
+Puntaje Crediticio
+</div>
+
+<div class="progress">
+<div class="bar" id="barra"></div>
+</div>
+
+<div class="result" id="nivel"></div>
+
+<table>
+
+<tr>
+<td>Probabilidad de impago</td>
+<td id="impago">0%</td>
+</tr>
+
+<tr>
+<td>Capacidad de pago</td>
+<td id="capacidad">0%</td>
+</tr>
+
+<tr>
+<td>Recomendación</td>
+<td id="decision">-</td>
+</tr>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function evaluar(){
+
+let edad=Number(document.getElementById("edad").value);
+let ingreso=Number(document.getElementById("ingreso").value);
+let prestamo=Number(document.getElementById("prestamo").value);
+let trabajo=Number(document.getElementById("trabajo").value);
+
+let historial=document.getElementById("historial").value;
+let deudas=document.getElementById("deudas").value;
+let empleo=document.getElementById("empleo").value;
+
+let score=500;
+
+// Edad
+if(edad>=25 && edad<=60) score+=80;
+else score+=20;
+
+// Relación ingreso / préstamo
+let ratio=ingreso*12/prestamo;
+
+if(ratio>5)
+score+=170;
+else if(ratio>3)
+score+=120;
+else if(ratio>2)
+score+=70;
+else
+score-=60;
+
+// Trabajo
+
+if(trabajo>=10)
+score+=100;
+else if(trabajo>=5)
+score+=70;
+else if(trabajo>=2)
+score+=40;
+else
+score-=40;
+
+// Historial
+
+switch(historial){
+
+case "excelente":
+score+=180;
+break;
+
+case "bueno":
+score+=110;
+break;
+
+case "regular":
+score+=20;
+break;
+
+case "malo":
+score-=170;
+break;
+
+}
+
+// Deudas
+
+if(deudas=="1")
+score-=100;
+
+// Empleo
+
+switch(empleo){
+
+case "estable":
+score+=80;
+break;
+
+case "temporal":
+score+=20;
+break;
+
+case "desempleado":
+score-=180;
+break;
+
+}
+
+score=Math.max(300,Math.min(score,1000));
+
+let riesgo=100-((score-300)/700*100);
+
+riesgo=Math.round(riesgo);
+
+let capacidad=Math.round((ingreso*100)/(prestamo/12));
+
+if(capacidad>100) capacidad=100;
+
+document.getElementById("score").innerHTML=score;
+document.getElementById("impago").innerHTML=riesgo+"%";
+document.getElementById("capacidad").innerHTML=capacidad+"%";
+
+let barra=document.getElementById("barra");
+
+barra.style.width=((score-300)/700*100)+"%";
+
+let nivel=document.getElementById("nivel");
+let decision=document.getElementById("decision");
+
+if(score>=800){
+
+barra.style.background="#22c55e";
+
+nivel.innerHTML="<span class='good'>🟢 Riesgo Bajo</span>";
+
+decision.innerHTML="<span class='good'>APROBAR</span>";
+
+}
+
+else if(score>=650){
+
+barra.style.background="#eab308";
+
+nivel.innerHTML="<span class='medium'>🟡 Riesgo Medio</span>";
+
+decision.innerHTML="<span class='medium'>REVISIÓN MANUAL</span>";
+
+}
+
+else{
+
+barra.style.background="#ef4444";
+
+nivel.innerHTML="<span class='bad'>🔴 Riesgo Alto</span>";
+
+decision.innerHTML="<span class='bad'>RECHAZAR</span>";
+
+}
+
+}
+
+evaluar();
+
+</script>
+
+</body>
+</html>
